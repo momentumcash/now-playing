@@ -1,0 +1,5 @@
+{
+  "songs": [
+    {"title": "Song title", "artist": "Artist name", "album": "Album", "duration": 215}
+  ]
+}

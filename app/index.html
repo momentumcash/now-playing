@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Now Playing</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2211%22 fill=%22%23ff0033%22/%3E%3Cpath d=%22M10 8.5v7l5.5-3.5z%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
+<!-- background -->
+<div id="bg" aria-hidden="true">
+  <video id="bgA" class="bgv on" muted playsinline preload="auto"></video>
+  <video id="bgB" class="bgv" muted playsinline preload="auto"></video>
+  <!-- the song's own music video, muted, synced to the song (falls back to the background clips) -->
+  <div id="mvwin"><div id="mv"></div></div>
+  <div class="grade"></div>
+  <div class="vignette"></div>
+  <div class="stage-light" id="stageLight">
+    <div class="pool p3"></div>
+    <div class="beams"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>
+    <div class="haze"></div><div class="haze h2"></div>
+    <div class="pool p2"></div><div class="pool p1"></div><div class="pool p4"></div>
+  </div>
+  <div class="grain"></div>
+  <div id="edgeInk"></div>
+  <canvas id="waves"></canvas>
+  <div class="rim" id="rim">
+    <div class="aurora top"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+    <div class="aurora bottom"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+  </div>
+</div>
+
+<div id="stage">
+  <!-- clock -->
+  <header id="clock" class="enter" style="--d:0ms">
+    <div id="date">Sun Dec 6</div>
+    <div id="time">6:16</div>
+  </header>
+
+  <!-- continue playing -->
+  <aside id="panel" class="enter" style="--d:140ms">
+    <div class="panel-head">
+      <div class="stack-art" id="stackArt"><i></i><i></i><i></i></div>
+      <div class="ph-text">
+        <button class="ph-title" id="panelTitle">Continue Playing <svg viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" /></svg></button>
+        <div class="ph-sub" id="panelSub">Songs like In My Feelings</div>
+      </div>
+      <button class="ph-btn icon-btn" id="panelRefresh" title="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+    </div>
+    <div class="rows" id="rows"></div>
+    <div class="rail"><i id="railThumb"></i></div>
+  </aside>
+
+  <!-- cover flow -->
+  <section id="flow" class="enter" style="--d:300ms">
+    <div class="flow-track" id="flowTrack"></div>
+    <!-- YouTube player (must stay visible): sits exactly on the centre card's art -->
+    <div id="vwin"><div class="vframe"><div id="yt"></div><img id="vposter" alt=""></div></div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <!-- lyrics -->
+  <section id="lyrics" aria-live="polite">
+    <div class="particles" id="particles"></div>
+    <div id="doodles"></div>
+    <div class="lyr-host" id="lyrHost"></div>
+    <div class="lyr-none" id="lyrNone">No lyrics for this song</div>
+  </section>
+
+  <!-- now playing toast -->
+  <div id="toast" class="glass">
+    <img id="toastArt" alt="">
+    <div class="toast-t" id="toastTitle"></div>
+    <div class="toast-a" id="toastArtist"></div>
+    <div class="toast-pill"><i class="ytm-dot"></i>Starting on YouTube Music<span class="eq"><b></b><b></b><b></b></span></div>
+  </div>
+
+  <!-- utility row -->
+  <div id="util" class="enter" style="--d:420ms">
+    <button class="u-btn u-search" id="uSearch" title="Search  /"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Search songs</span><kbd>/</kbd></button>
+    <button class="u-btn u-dot" id="uDot" title="Change background"><i></i></button>
+    <button class="u-btn" id="uFull" title="Fullscreen  F"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <!-- player bar -->
+  <footer id="bar" class="glass enter" style="--d:460ms">
+    <a class="ytm-logo" id="ytmLogo" title="YouTube Music" href="https://music.youtube.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" class="c"/><circle cx="12" cy="12" r="6.4" class="ring"/><path d="M10.2 9.2v5.6l4.6-2.8z" class="tri"/></svg></a>
+    <button class="icon-btn" id="bPrev" data-tip="Previous" title="Previous"><svg viewBox="0 0 24 24" class="fill"><path d="M11.5 6.5v11L4 12zM20 6.5v11L12.5 12z"/></svg></button>
+    <button class="icon-btn big" id="bPlay" data-tip="Play / Pause" title="Play  Space"><svg viewBox="0 0 24 24" class="fill i-play"><path d="M7 4.8v14.4L19 12z"/></svg><svg viewBox="0 0 24 24" class="fill i-pause"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><i class="spin"></i></button>
+    <button class="icon-btn" id="bNext" data-tip="Next" title="Next"><svg viewBox="0 0 24 24" class="fill"><path d="M12.5 6.5v11L20 12zM4 6.5v11L11.5 12z"/></svg></button>
+    <button class="icon-btn sm" id="bRepeat" data-tip="Repeat" title="Repeat: off"><svg viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg><b class="one">1</b></button>
+    <div class="np" id="np">
+      <img id="npArt" alt="">
+      <div class="np-text"><div class="np-t" id="npTitle">Nothing playing</div><div class="np-a" id="npArtist">Search with /</div></div>
+      <div class="prog" id="prog"><div class="prog-fill" id="progFill"></div><div class="prog-head" id="progHead"></div><div class="prog-time" id="progTime"></div></div>
+    </div>
+    <button class="icon-btn sm" id="bHeart" data-tip="Like" title="Like"><svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg></button>
+    <button class="icon-btn sm" id="bLyrics" data-tip="Lyrics" title="Lyrics  L"><svg viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/><path d="M9 9.2c-.9.3-1.3 1-1.3 2h1.6v1.6H7.7M14.2 9.2c-.9.3-1.3 1-1.3 2h1.6v1.6h-1.6" stroke-width="1.6"/></svg></button>
+    <button class="icon-btn sm" id="bQueue" data-tip="Up next" title="Queue"><svg viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1" class="f"/><circle cx="4.6" cy="12" r="1.1" class="f"/><circle cx="4.6" cy="17.5" r="1.1" class="f"/></svg></button>
+    <button class="icon-btn sm" id="bSleep" data-tip="Sleep timer" title="Sleep timer (30 min)"><svg viewBox="0 0 24 24"><path d="M18.5 15A7.5 7.5 0 0 1 9 5.5a7.5 7.5 0 1 0 9.5 9.5z"/><path d="M15 4h4l-4 4.5h4" stroke-width="1.6"/></svg><i class="sleep-ring"></i></button>
+    <div class="vol" id="vol">
+      <div class="vol-track" id="volTrack"><div class="vol-fill" id="volFill"></div><div class="vol-knob" id="volKnob"></div></div>
+      <button class="icon-btn sm" id="bMute" data-tip="Mute" title="Mute"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" class="f"/><path d="M15.5 9a4 4 0 0 1 0 6" class="w1"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11" class="w2"/></svg></button>
+    </div>
+  </footer>
+
+  <!-- queue popover -->
+  <div id="queue" class="glass">
+    <div class="q-head">Up next <button class="q-clear" id="qClear">Clear</button></div>
+    <div class="q-list" id="qList"></div>
+  </div>
+
+  <!-- click to play -->
+  <button id="clickPlay" class="glass"><svg viewBox="0 0 24 24" class="fill"><path d="M7 4.8v14.4L19 12z"/></svg>Click to play</button>
+
+  <!-- error toast -->
+  <div id="etoast" class="glass">
+    <span id="etText">This one can't play here.</span>
+    <button id="etSkip">Skip</button>
+    <a id="etOpen" target="_blank" rel="noopener">Open in YouTube Music</a>
+  </div>
+
+  <!-- small message toast -->
+  <div id="msg" class="glass"></div>
+</div>
+
+<!-- command palette -->
+<div id="palette" aria-hidden="true">
+  <div class="pal-scrim" id="palScrim"></div>
+  <div class="pal glass" id="pal">
+    <div class="pal-in">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="palInput" type="text" placeholder="Search YouTube Music" autocomplete="off" spellcheck="false">
+      <kbd>esc</kbd>
+    </div>
+    <div class="pal-res" id="palRes"></div>
+    <div class="pal-foot"><span><kbd>↵</kbd> play</span><span><kbd>⇧</kbd><kbd>↵</kbd> add to queue</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span></div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
