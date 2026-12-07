@@ -258,7 +258,7 @@
     layoutFlow(); markPlayingCard();
   }
   function cardXf(d) {
-    // reel: centre card big and flat; side cards tilted, smaller, overlapping, receding
+    // centre card big and flat; side cards tilted, smaller, overlapping, receding
     const a = Math.abs(d), sg = Math.sign(d);
     const x = sg * (a <= 1 ? a * 150 : a <= 2 ? 150 + (a - 1) * 98 : 248 + (a - 2) * 62);
     const ry = -sg * Math.min(a, 1) * 30;

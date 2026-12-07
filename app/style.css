@@ -12,8 +12,8 @@
 @font-face { font-family: "NP Geo"; src: url("/fonts/Jost.ttf") format("truetype"); font-weight: 100 900; font-display: block; }
 @font-face { font-family: "NP Chalk"; src: url("/fonts/CabinSketch-Bold.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "NP Marker"; src: url("/fonts/PermanentMarker-Regular.ttf") format("truetype"); font-display: block; }
-/* lyric faces, one per song (local Mac fonts, subset; never ship) */
-/* hand-drawn faces for the grunge songs (local Mac fonts, loaded by name; never ship) */
+/* lyric faces, one per song (free fonts in app/fonts/, see NOTICES.txt) */
+/* hand-drawn faces for the grunge songs */
 @font-face {
   font-family: "Anton";
   src: url("/fonts/Anton-Regular.ttf") format("truetype");
@@ -75,7 +75,7 @@ body.mv .grade { background: rgba(4, 8, 20, .22); }
 body.lyr:not(.lyrq) .grade::after { opacity: 1; }
 body.mv.lyr:not(.lyrq) .grade::after { opacity: .62; } /* the video stays visible behind the words */
 
-/* aurora edge light (reel): thick, wavy, cloudy cyan / electric-blue bands along the top and bottom edges.
+/* aurora edge light: thick, wavy, cloudy cyan / electric-blue bands along the top and bottom edges.
    Pre-blurred gradient layers that only drift with transforms, so it stays cheap. */
 .rim { position: absolute; inset: 0; pointer-events: none; overflow: hidden; filter: hue-rotate(var(--hue)) saturate(var(--rimsat, 1)); transition: --hue 1.4s ease; }
 .aurora { position: absolute; left: 0; right: 0; height: 160px; transition: opacity .25s ease-out; opacity: 1; }
@@ -261,7 +261,7 @@ body.lyr:not(.lyrq) #panel { opacity: .5; transition: opacity .5s var(--mv); }
 .row .rt { min-width: 0; flex: 1; }
 .row .r1 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .r2 { font-size: 13px; color: var(--dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* current track: a wide glass pill that sticks out to the right of the list (reel) */
+/* current track: a wide glass pill that sticks out to the right of the list */
 .row.cur {
   background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .18));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 0 0 1.5px rgba(255, 255, 255, .42), 0 10px 28px rgba(0, 0, 0, .35);
@@ -441,7 +441,7 @@ body.mono .lline .w.em .c::after { background: linear-gradient(180deg, #fff 0%, 
   55% { opacity: 1; transform: translateY(-.05em) scale(1.1) rotate(2deg); }
   100% { opacity: 1; transform: none; }
 }
-/* the camera bumps a little on every word, like the reel's hits */
+/* the camera bumps a little on every word */
 #lyrics.kick { animation: kick .38s cubic-bezier(.2, .9, .3, 1); }
 @keyframes kick { 0% { transform: translateY(0) scale(1); } 30% { transform: translateY(4px) scale(1.01); } 100% { transform: none; } }
 .lyr-none::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.5); }
